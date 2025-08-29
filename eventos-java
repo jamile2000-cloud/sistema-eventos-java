@@ -1,0 +1,127 @@
+import java.io.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+
+class User {
+    String name;
+    String email;
+    String ra;
+
+    public User(String name, String email, String ra) {
+        this.name = name;
+        this.email = email;
+        this.ra = ra;
+    }
+
+    @Override
+    public String toString() {
+        return name + " (" + ra + ", " + email + ")";
+    }
+}
+
+class Event {
+    String name;
+    String address;
+    String category;
+    LocalDateTime dateTime;
+    String description;
+
+    public Event(String name, String address, String category, LocalDateTime dateTime, String description) {
+        this.name = name;
+        this.address = address;
+        this.category = category;
+        this.dateTime = dateTime;
+        this.description = description;
+    }
+
+    @Override
+    public String toString() {
+        return "[" + category + "] " + name + " - " + address + " - " + dateTime + " - " + description;
+    }
+}
+
+public class Main {
+    private static List<Event> events = new ArrayList<>();
+    private static DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private static final String FILE_NAME = "events.data";
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        loadEvents();
+
+        System.out.println("==== Sistema de Eventos Anhembi Morumbi ====");
+
+        while (true) {
+            System.out.println("\n1 - Cadastrar evento");
+            System.out.println("2 - Listar eventos");
+            System.out.println("0 - Sair");
+            System.out.print("Escolha: ");
+            int op = sc.nextInt();
+            sc.nextLine();
+
+            if (op == 1) {
+                System.out.print("Nome do evento: ");
+                String name = sc.nextLine();
+
+                System.out.print("Endereço: ");
+                String address = sc.nextLine();
+
+                System.out.print("Categoria (Palestra, Workshop, etc): ");
+                String category = sc.nextLine();
+
+                System.out.print("Data e hora (formato: yyyy-MM-dd HH:mm): ");
+                String dateStr = sc.nextLine();
+                LocalDateTime dateTime = LocalDateTime.parse(dateStr, formatter);
+
+                System.out.print("Descrição: ");
+                String desc = sc.nextLine();
+
+                Event e = new Event(name, address, category, dateTime, desc);
+                events.add(e);
+                saveEvents();
+                System.out.println("Evento cadastrado com sucesso!");
+
+            } else if (op == 2) {
+                if (events.isEmpty()) {
+                    System.out.println("Nenhum evento cadastrado.");
+                } else {
+                    System.out.println("\nEventos cadastrados:");
+                    for (Event e : events) {
+                        System.out.println(e);
+                    }
+                }
+
+            } else if (op == 0) {
+                System.out.println("Encerrando...");
+                break;
+            }
+        }
+
+        sc.close();
+    }
+
+    private static void saveEvents() {
+        try (PrintWriter writer = new PrintWriter(new FileWriter(FILE_NAME))) {
+            for (Event e : events) {
+                writer.println(e.toString());
+            }
+        } catch (IOException e) {
+            System.out.println("Erro ao salvar eventos.");
+        }
+    }
+
+    private static void loadEvents() {
+        File file = new File(FILE_NAME);
+        if (!file.exists()) return;
+
+        try (Scanner scanner = new Scanner(file)) {
+            while (scanner.hasNextLine()) {
+                String line = scanner.nextLine();
+                System.out.println("Evento carregado: " + line);
+            }
+        } catch (IOException e) {
+            System.out.println("Erro ao carregar eventos.");
+        }
+    }
+}
